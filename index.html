@@ -74,7 +74,7 @@ body {
   height: auto;
 }
 
-/* Page 3 Google Maps clickable area */
+/* Google Maps button on Page 3 */
 .location-page {
   position: relative;
   width: 100%;
@@ -94,6 +94,7 @@ body {
   height: 3.45%;
   display: block;
   cursor: pointer;
+  z-index: 2;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -126,10 +127,10 @@ body {
 
     <a
       class="location-link"
-      href="https://www.google.com/maps/place/Oak+Ray+Regency/@7.0864414,79.58192,9z/data=!4m23!1m13!4m12!1m4!2m2!1d79.8949376!2d6.9009408!4e1!1m6!1m2!1s0x3ae368c1b509263d:0x34269994c76b3bc7!2sOak+Ray+Regency,+Deveni+Rajasinghe+Mawatha,+Kandy!2m2!1d80.6076762!2d7.274131!3m8!1m2!3d7.274131!4d80.6076762!16s%2Fg%2F1hm3h319n!5m1!1e1?entry=ttu&g_ep=EgoyMDI2MTEzMC4wIKXMDSoASAFQAw%3D%3D"
+      href="https://maps.app.goo.gl/AtZsEpgmKJgEkP2W7"
       target="_blank"
       rel="noopener"
-      aria-label="View wedding venue location on Google Maps">
+      aria-label="View Oak Ray Regency on Google Maps">
     </a>
   </div>
 
@@ -149,7 +150,9 @@ let isAutoScrolling = false;
 let invitationOpened = false;
 let interactionTimer = null;
 
-const pages = document.querySelectorAll("#pages > img, #pages > .location-page");
+const pages = document.querySelectorAll(
+  "#pages > img, #pages > .location-page"
+);
 
 function cancelAnimation() {
   if (animationFrame !== null) {
@@ -183,7 +186,6 @@ function getCurrentPage() {
   return closestPage;
 }
 
-// Slow automatic scrolling with whole-pixel positions
 function animateToPage(index) {
   if (index < 0 || index >= pages.length) return;
 
@@ -215,7 +217,6 @@ function animateToPage(index) {
     const elapsed = now - startTime;
     const progress = Math.min(elapsed / PAGE_DURATION, 1);
 
-    // Gentle ease-in and ease-out
     const eased = 0.5 - Math.cos(Math.PI * progress) / 2;
 
     const nextPosition = Math.round(
@@ -263,7 +264,6 @@ function registerInteraction() {
   }, RESUME_AFTER_INTERACTION);
 }
 
-// Guest interaction pauses automatic movement
 window.addEventListener("wheel", registerInteraction, {
   passive: true
 });
@@ -295,7 +295,6 @@ function openInvitation() {
     window.scrollTo(0, 0);
     currentPage = 0;
 
-    // Initial reading time on Page 2
     autoTimer = setTimeout(() => {
       animateToPage(1);
     }, 6000);
