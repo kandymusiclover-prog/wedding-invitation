@@ -101,111 +101,191 @@ body {
 </main>
 
 <script>
-let timers = [];
+const PAGE_DURATION = 5500;
+const PAUSE_BEFORE_NEXT = 5000;
+const RESUME_AFTER_INTERACTION = 6000;
+
+let currentPage = 0;
+let autoTimer = null;
 let animationFrame = null;
-let manualScrollDetected = false;
+let isAutoScrolling = false;
+let invitationOpened = false;
+let interactionTimer = null;
 
-function clearTimers() {
-  timers.forEach(timer => clearTimeout(timer));
-  timers = [];
-}
+const pages = document.querySelectorAll("#pages img");
 
-function stopAutoScroll() {
-  manualScrollDetected = true;
-  clearTimers();
-
+function cancelAnimation() {
   if (animationFrame !== null) {
     cancelAnimationFrame(animationFrame);
     animationFrame = null;
   }
+
+  isAutoScrolling = false;
 }
 
-function gentleScrollTo(element, duration, callback) {
-  if (manualScrollDetected) return;
+function clearAutoTimer() {
+  clearTimeout(autoTimer);
+  autoTimer = null;
+}
+
+function getCurrentPage() {
+  const position = window.scrollY;
+
+  let closestPage = 0;
+  let smallestDistance = Infinity;
+
+  pages.forEach((page, index) => {
+    const distance = Math.abs(
+      page.getBoundingClientRect().top
+    );
+
+    if (distance < smallestDistance) {
+      smallestDistance = distance;
+      closestPage = index;
+    }
+  });
+
+  return closestPage;
+}
+
+function animateToPage(index) {
+  if (index < 0 || index >= pages.length) return;
+
+  clearAutoTimer();
+  cancelAnimation();
+
+  currentPage = index;
 
   const startPosition = window.scrollY;
   const targetPosition =
-    element.getBoundingClientRect().top + window.scrollY;
+    pages[index].getBoundingClientRect().top + window.scrollY;
 
   const distance = targetPosition - startPosition;
+
+  if (Math.abs(distance) < 2) {
+    scheduleNextPage();
+    return;
+  }
+
   const startTime = performance.now();
 
-  function animate(currentTime) {
-    if (manualScrollDetected) return;
+  isAutoScrolling = true;
 
-    const elapsed = currentTime - startTime;
-    const progress = Math.min(elapsed / duration, 1);
+  function animate(now) {
+    if (!isAutoScrolling) return;
 
-    // Smooth ease-in and ease-out movement
-    const easedProgress =
-      0.5 - Math.cos(Math.PI * progress) / 2;
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / PAGE_DURATION, 1);
+
+    // Gentle ease-in and ease-out
+    const eased = progress < 0.5
+      ? 4 * progress * progress * progress
+      : 1 - Math.pow(-2 * progress + 2, 3) / 2;
 
     window.scrollTo(
       0,
-      startPosition + distance * easedProgress
+      startPosition + distance * eased
     );
 
     if (progress < 1) {
       animationFrame = requestAnimationFrame(animate);
     } else {
       animationFrame = null;
-      if (callback) callback();
+      isAutoScrolling = false;
+      scheduleNextPage();
     }
   }
 
   animationFrame = requestAnimationFrame(animate);
 }
 
-function startAutoScroll() {
-  manualScrollDetected = false;
-  clearTimers();
+function scheduleNextPage() {
+  clearAutoTimer();
 
-  const pageImages =
-    document.querySelectorAll("#pages img");
+  if (!invitationOpened) return;
 
-  // Wait 6 seconds before moving to wedding details
-  timers.push(setTimeout(() => {
-    gentleScrollTo(pageImages[2], 6000, () => {
+  if (currentPage >= pages.length - 1) return;
 
-      // Pause for 3 seconds before the closing page
-      timers.push(setTimeout(() => {
-        gentleScrollTo(pageImages[3], 6000);
-      }, 3000));
-
-    });
-  }, 6000));
+  autoTimer = setTimeout(() => {
+    animateToPage(currentPage + 1);
+  }, PAUSE_BEFORE_NEXT);
 }
 
+function registerInteraction() {
+  if (!invitationOpened) return;
+
+  clearAutoTimer();
+  cancelAnimation();
+
+  clearTimeout(interactionTimer);
+
+  interactionTimer = setTimeout(() => {
+    currentPage = getCurrentPage();
+    scheduleNextPage();
+  }, RESUME_AFTER_INTERACTION);
+}
+
+// Guest interaction pauses the automatic movement
+window.addEventListener("wheel", registerInteraction, {
+  passive: true
+});
+
+window.addEventListener("touchstart", registerInteraction, {
+  passive: true
+});
+
+window.addEventListener("keydown", event => {
+  const keys = [
+    "ArrowUp",
+    "ArrowDown",
+    "PageUp",
+    "PageDown",
+    "Home",
+    "End",
+    " "
+  ];
+
+  if (keys.includes(event.key)) {
+    registerInteraction();
+  }
+});
+
+window.addEventListener("scroll", () => {
+  if (!isAutoScrolling && invitationOpened) {
+    clearTimeout(interactionTimer);
+
+    interactionTimer = setTimeout(() => {
+      currentPage = getCurrentPage();
+      scheduleNextPage();
+    }, RESUME_AFTER_INTERACTION);
+  }
+}, { passive: true });
+
 function openInvitation() {
+  if (invitationOpened) return;
+
+  invitationOpened = true;
+
   const cover = document.getElementById("cover");
-  const pages = document.getElementById("pages");
+  const pageContainer = document.getElementById("pages");
 
   cover.classList.add("open");
 
   setTimeout(() => {
     cover.style.display = "none";
-    pages.classList.add("visible");
+    pageContainer.classList.add("visible");
 
     window.scrollTo(0, 0);
-    startAutoScroll();
+
+    currentPage = 0;
+
+    // Initial reading time on Page 2
+    autoTimer = setTimeout(() => {
+      animateToPage(1);
+    }, 6000);
 
   }, 1000);
 }
-
-// Stop automatic movement when the guest interacts
-window.addEventListener("wheel", stopAutoScroll, {
-  passive: true
-});
-
-window.addEventListener("touchstart", stopAutoScroll, {
-  passive: true
-});
-
-window.addEventListener("pointerdown", stopAutoScroll, {
-  passive: true
-});
-
-window.addEventListener("keydown", stopAutoScroll);
 </script>
 
 </body>
