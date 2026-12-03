@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kaviyan & Kanimozhi - Wedding Invitation</title>
+
+<title>Arjun & Kavindi - Wedding Invitation</title>
 
 <style>
 * {
@@ -80,17 +81,19 @@ body {
 <body>
 
 <div class="cover" id="cover">
-  <img src="images/page1.png" alt="Wedding invitation cover">
-  <button class="open-button"
+  <img src="2.png" alt="Wedding invitation cover">
+
+  <button
+    class="open-button"
     onclick="openInvitation()"
     aria-label="Open wedding invitation">
   </button>
 </div>
 
 <main class="pages" id="pages">
-  <img src="images/page2.png" alt="Wedding invitation">
-  <img src="images/page3.png" alt="Wedding details">
-  <img src="images/page4.png" alt="Wedding RSVP">
+  <img src="3.png" alt="Wedding invitation">
+  <img src="4.png" alt="Wedding details">
+  <img src="5.png" alt="Wedding RSVP">
 </main>
 
 <script>
@@ -104,7 +107,7 @@ function openInvitation() {
     cover.style.display = "none";
     pages.classList.add("visible");
 
-    document.getElementById("pages").scrollIntoView({
+    pages.scrollIntoView({
       behavior: "smooth"
     });
   }, 1000);
