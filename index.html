@@ -11,6 +11,10 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   background: #f5ede0;
@@ -96,6 +100,42 @@ body {
 </main>
 
 <script>
+let autoScrollTimers = [];
+let manualScrollDetected = false;
+
+function stopAutoScroll() {
+  manualScrollDetected = true;
+
+  autoScrollTimers.forEach(timer => clearTimeout(timer));
+  autoScrollTimers = [];
+}
+
+function startAutoScroll() {
+  manualScrollDetected = false;
+
+  const pages = document.getElementById("pages");
+  const pageImages = pages.querySelectorAll("img");
+
+  function scrollToPage(index) {
+    if (manualScrollDetected || index >= pageImages.length) {
+      return;
+    }
+
+    pageImages[index].scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+
+  autoScrollTimers.push(setTimeout(() => {
+    scrollToPage(1);
+  }, 6000));
+
+  autoScrollTimers.push(setTimeout(() => {
+    scrollToPage(2);
+  }, 16000));
+}
+
 function openInvitation() {
   const cover = document.getElementById("cover");
   const pages = document.getElementById("pages");
@@ -106,11 +146,18 @@ function openInvitation() {
     cover.style.display = "none";
     pages.classList.add("visible");
 
-    pages.scrollIntoView({
+    window.scrollTo({
+      top: 0,
       behavior: "smooth"
     });
+
+    startAutoScroll();
   }, 1000);
 }
+
+window.addEventListener("wheel", stopAutoScroll, { passive: true });
+window.addEventListener("touchstart", stopAutoScroll, { passive: true });
+window.addEventListener("keydown", stopAutoScroll);
 </script>
 
 </body>
