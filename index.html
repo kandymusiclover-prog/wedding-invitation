@@ -12,7 +12,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 
 body {
@@ -58,6 +58,7 @@ body {
 }
 
 .pages {
+  width: 100%;
   max-width: 540px;
   margin: auto;
   visibility: hidden;
@@ -100,40 +101,79 @@ body {
 </main>
 
 <script>
-let autoScrollTimers = [];
+let timers = [];
+let animationFrame = null;
 let manualScrollDetected = false;
+
+function clearTimers() {
+  timers.forEach(timer => clearTimeout(timer));
+  timers = [];
+}
 
 function stopAutoScroll() {
   manualScrollDetected = true;
+  clearTimers();
 
-  autoScrollTimers.forEach(timer => clearTimeout(timer));
-  autoScrollTimers = [];
+  if (animationFrame !== null) {
+    cancelAnimationFrame(animationFrame);
+    animationFrame = null;
+  }
+}
+
+function gentleScrollTo(element, duration, callback) {
+  if (manualScrollDetected) return;
+
+  const startPosition = window.scrollY;
+  const targetPosition =
+    element.getBoundingClientRect().top + window.scrollY;
+
+  const distance = targetPosition - startPosition;
+  const startTime = performance.now();
+
+  function animate(currentTime) {
+    if (manualScrollDetected) return;
+
+    const elapsed = currentTime - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+
+    // Smooth ease-in and ease-out movement
+    const easedProgress =
+      0.5 - Math.cos(Math.PI * progress) / 2;
+
+    window.scrollTo(
+      0,
+      startPosition + distance * easedProgress
+    );
+
+    if (progress < 1) {
+      animationFrame = requestAnimationFrame(animate);
+    } else {
+      animationFrame = null;
+      if (callback) callback();
+    }
+  }
+
+  animationFrame = requestAnimationFrame(animate);
 }
 
 function startAutoScroll() {
   manualScrollDetected = false;
+  clearTimers();
 
-  const pages = document.getElementById("pages");
-  const pageImages = pages.querySelectorAll("img");
+  const pageImages =
+    document.querySelectorAll("#pages img");
 
-  function scrollToPage(index) {
-    if (manualScrollDetected || index >= pageImages.length) {
-      return;
-    }
+  // Wait 6 seconds before moving to wedding details
+  timers.push(setTimeout(() => {
+    gentleScrollTo(pageImages[2], 6000, () => {
 
-    pageImages[index].scrollIntoView({
-      behavior: "smooth",
-      block: "start"
+      // Pause for 3 seconds before the closing page
+      timers.push(setTimeout(() => {
+        gentleScrollTo(pageImages[3], 6000);
+      }, 3000));
+
     });
-  }
-
-  autoScrollTimers.push(setTimeout(() => {
-    scrollToPage(1);
   }, 6000));
-
-  autoScrollTimers.push(setTimeout(() => {
-    scrollToPage(2);
-  }, 16000));
 }
 
 function openInvitation() {
@@ -146,17 +186,25 @@ function openInvitation() {
     cover.style.display = "none";
     pages.classList.add("visible");
 
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
-
+    window.scrollTo(0, 0);
     startAutoScroll();
+
   }, 1000);
 }
 
-window.addEventListener("wheel", stopAutoScroll, { passive: true });
-window.addEventListener("touchstart", stopAutoScroll, { passive: true });
+// Stop automatic movement when the guest interacts
+window.addEventListener("wheel", stopAutoScroll, {
+  passive: true
+});
+
+window.addEventListener("touchstart", stopAutoScroll, {
+  passive: true
+});
+
+window.addEventListener("pointerdown", stopAutoScroll, {
+  passive: true
+});
+
 window.addEventListener("keydown", stopAutoScroll);
 </script>
 
