@@ -74,6 +74,29 @@ body {
   height: auto;
 }
 
+/* Page 3 Google Maps clickable area */
+.location-page {
+  position: relative;
+  width: 100%;
+}
+
+.location-page img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.location-link {
+  position: absolute;
+  left: 36.1%;
+  top: 42.2%;
+  width: 27.8%;
+  height: 3.45%;
+  display: block;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
 @media (min-width: 600px) {
   .cover {
     background: #e9dfcf;
@@ -95,9 +118,23 @@ body {
 </div>
 
 <main class="pages" id="pages">
+
   <img src="3.png" alt="Wedding invitation">
-  <img src="4.png" alt="Wedding details">
+
+  <div class="location-page">
+    <img src="4.png" alt="Wedding details">
+
+    <a
+      class="location-link"
+      href="https://www.google.com/maps/place/Oak+Ray+Regency/@7.0864414,79.58192,9z/data=!4m23!1m13!4m12!1m4!2m2!1d79.8949376!2d6.9009408!4e1!1m6!1m2!1s0x3ae368c1b509263d:0x34269994c76b3bc7!2sOak+Ray+Regency,+Deveni+Rajasinghe+Mawatha,+Kandy!2m2!1d80.6076762!2d7.274131!3m8!1m2!3d7.274131!4d80.6076762!16s%2Fg%2F1hm3h319n!5m1!1e1?entry=ttu&g_ep=EgoyMDI2MTEzMC4wIKXMDSoASAFQAw%3D%3D"
+      target="_blank"
+      rel="noopener"
+      aria-label="View wedding venue location on Google Maps">
+    </a>
+  </div>
+
   <img src="5.png" alt="Wedding RSVP">
+
 </main>
 
 <script>
@@ -112,7 +149,7 @@ let isAutoScrolling = false;
 let invitationOpened = false;
 let interactionTimer = null;
 
-const pages = document.querySelectorAll("#pages img");
+const pages = document.querySelectorAll("#pages > img, #pages > .location-page");
 
 function cancelAnimation() {
   if (animationFrame !== null) {
