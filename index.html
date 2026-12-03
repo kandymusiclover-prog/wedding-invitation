@@ -11,14 +11,13 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: auto;
-}
-
-body {
+html, body {
   margin: 0;
+  width: 100%;
+  min-height: 100%;
   background: #f5ede0;
   font-family: Georgia, serif;
+  overflow-x: hidden;
 }
 
 .cover {
@@ -57,26 +56,90 @@ body {
   cursor: pointer;
 }
 
-.pages {
+.viewer {
+  position: relative;
   width: 100%;
   max-width: 540px;
   margin: auto;
+  min-height: 100vh;
   visibility: hidden;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
 }
 
-.pages.visible {
+.viewer.visible {
   visibility: visible;
 }
 
-.pages img {
+.invitation-page {
+  display: none;
+  width: 100%;
+  height: auto;
+}
+
+.invitation-page.active {
+  display: block;
+  animation: gentleFade 1.8s ease both;
+}
+
+.invitation-page img {
   display: block;
   width: 100%;
   height: auto;
 }
 
+@keyframes gentleFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.navigation {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: none;
+  align-items: center;
+  gap: 20px;
+  padding: 10px 18px;
+  border-radius: 30px;
+  background: rgba(255,255,255,0.85);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+}
+
+.navigation.visible {
+  display: flex;
+}
+
+.navigation button {
+  border: none;
+  background: transparent;
+  font-size: 16px;
+  padding: 5px 10px;
+  cursor: pointer;
+  color: #765b42;
+}
+
+.page-indicator {
+  font-size: 12px;
+  color: #765b42;
+}
+
 @media (min-width: 600px) {
   .cover {
     background: #e9dfcf;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invitation-page.active {
+    animation: none;
   }
 }
 </style>
@@ -94,198 +157,151 @@ body {
   </button>
 </div>
 
-<main class="pages" id="pages">
-  <img src="3.png" alt="Wedding invitation">
-  <img src="4.png" alt="Wedding details">
-  <img src="5.png" alt="Wedding RSVP">
+<main class="viewer" id="viewer">
+
+  <section class="invitation-page active">
+    <img src="3.png" alt="Wedding invitation">
+  </section>
+
+  <section class="invitation-page">
+    <img src="4.png" alt="Wedding details">
+  </section>
+
+  <section class="invitation-page">
+    <img src="5.png" alt="Wedding RSVP">
+  </section>
+
 </main>
 
+<div class="navigation" id="navigation">
+  <button onclick="previousPage()" aria-label="Previous page">
+    &#8592;
+  </button>
+
+  <span class="page-indicator" id="indicator">1 / 3</span>
+
+  <button onclick="nextPage()" aria-label="Next page">
+    &#8594;
+  </button>
+</div>
+
 <script>
-const PAGE_DURATION = 5500;
-const PAUSE_BEFORE_NEXT = 5000;
-const RESUME_AFTER_INTERACTION = 6000;
+const pages = document.querySelectorAll(".invitation-page");
 
 let currentPage = 0;
 let autoTimer = null;
-let animationFrame = null;
-let isAutoScrolling = false;
-let invitationOpened = false;
+let opened = false;
 let interactionTimer = null;
 
-const pages = document.querySelectorAll("#pages img");
+const PAGE_PAUSE = 8000;
 
-function cancelAnimation() {
-  if (animationFrame !== null) {
-    cancelAnimationFrame(animationFrame);
-    animationFrame = null;
-  }
-
-  isAutoScrolling = false;
-}
-
-function clearAutoTimer() {
-  clearTimeout(autoTimer);
-  autoTimer = null;
-}
-
-function getCurrentPage() {
-  const position = window.scrollY;
-
-  let closestPage = 0;
-  let smallestDistance = Infinity;
-
-  pages.forEach((page, index) => {
-    const distance = Math.abs(
-      page.getBoundingClientRect().top
-    );
-
-    if (distance < smallestDistance) {
-      smallestDistance = distance;
-      closestPage = index;
-    }
-  });
-
-  return closestPage;
-}
-
-function animateToPage(index) {
+function showPage(index) {
   if (index < 0 || index >= pages.length) return;
 
-  clearAutoTimer();
-  cancelAnimation();
-
+  clearTimeout(autoTimer);
   currentPage = index;
 
-  const startPosition = window.scrollY;
-  const targetPosition =
-    pages[index].getBoundingClientRect().top + window.scrollY;
+  pages.forEach((page, i) => {
+    page.classList.toggle("active", i === index);
+  });
 
-  const distance = targetPosition - startPosition;
+  document.getElementById("indicator").textContent =
+    (index + 1) + " / " + pages.length;
 
-  if (Math.abs(distance) < 2) {
-    scheduleNextPage();
-    return;
-  }
-
-  const startTime = performance.now();
-
-  isAutoScrolling = true;
-
-  function animate(now) {
-    if (!isAutoScrolling) return;
-
-    const elapsed = now - startTime;
-    const progress = Math.min(elapsed / PAGE_DURATION, 1);
-
-    // Gentle ease-in and ease-out
-    const eased = progress < 0.5
-      ? 4 * progress * progress * progress
-      : 1 - Math.pow(-2 * progress + 2, 3) / 2;
-
-    window.scrollTo(
-      0,
-      startPosition + distance * eased
-    );
-
-    if (progress < 1) {
-      animationFrame = requestAnimationFrame(animate);
-    } else {
-      animationFrame = null;
-      isAutoScrolling = false;
-      scheduleNextPage();
-    }
-  }
-
-  animationFrame = requestAnimationFrame(animate);
+  scheduleNextPage();
 }
 
 function scheduleNextPage() {
-  clearAutoTimer();
+  clearTimeout(autoTimer);
 
-  if (!invitationOpened) return;
-
-  if (currentPage >= pages.length - 1) return;
+  if (!opened || currentPage >= pages.length - 1) return;
 
   autoTimer = setTimeout(() => {
-    animateToPage(currentPage + 1);
-  }, PAUSE_BEFORE_NEXT);
+    showPage(currentPage + 1);
+  }, PAGE_PAUSE);
 }
 
-function registerInteraction() {
-  if (!invitationOpened) return;
+function nextPage() {
+  showPage(currentPage + 1);
+}
 
-  clearAutoTimer();
-  cancelAnimation();
+function previousPage() {
+  showPage(currentPage - 1);
+}
 
+function pauseForInteraction() {
+  clearTimeout(autoTimer);
   clearTimeout(interactionTimer);
 
   interactionTimer = setTimeout(() => {
-    currentPage = getCurrentPage();
     scheduleNextPage();
-  }, RESUME_AFTER_INTERACTION);
+  }, 8000);
 }
 
-// Guest interaction pauses the automatic movement
-window.addEventListener("wheel", registerInteraction, {
-  passive: true
-});
-
-window.addEventListener("touchstart", registerInteraction, {
-  passive: true
-});
-
-window.addEventListener("keydown", event => {
-  const keys = [
-    "ArrowUp",
-    "ArrowDown",
-    "PageUp",
-    "PageDown",
-    "Home",
-    "End",
-    " "
-  ];
-
-  if (keys.includes(event.key)) {
-    registerInteraction();
-  }
-});
-
-window.addEventListener("scroll", () => {
-  if (!isAutoScrolling && invitationOpened) {
-    clearTimeout(interactionTimer);
-
-    interactionTimer = setTimeout(() => {
-      currentPage = getCurrentPage();
-      scheduleNextPage();
-    }, RESUME_AFTER_INTERACTION);
-  }
-}, { passive: true });
-
 function openInvitation() {
-  if (invitationOpened) return;
+  if (opened) return;
 
-  invitationOpened = true;
+  opened = true;
 
   const cover = document.getElementById("cover");
-  const pageContainer = document.getElementById("pages");
+  const viewer = document.getElementById("viewer");
+  const navigation = document.getElementById("navigation");
 
   cover.classList.add("open");
 
   setTimeout(() => {
     cover.style.display = "none";
-    pageContainer.classList.add("visible");
+    viewer.classList.add("visible");
+    navigation.classList.add("visible");
 
-    window.scrollTo(0, 0);
-
-    currentPage = 0;
-
-    // Initial reading time on Page 2
-    autoTimer = setTimeout(() => {
-      animateToPage(1);
-    }, 6000);
-
+    showPage(0);
   }, 1000);
 }
+
+// Keyboard navigation
+window.addEventListener("keydown", event => {
+  if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+    nextPage();
+    pauseForInteraction();
+  }
+
+  if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+    previousPage();
+    pauseForInteraction();
+  }
+});
+
+// Swipe navigation
+let touchStartX = 0;
+let touchStartY = 0;
+
+document.addEventListener("touchstart", event => {
+  touchStartX = event.changedTouches[0].screenX;
+  touchStartY = event.changedTouches[0].screenY;
+}, { passive: true });
+
+document.addEventListener("touchend", event => {
+  if (!opened) return;
+
+  const endX = event.changedTouches[0].screenX;
+  const endY = event.changedTouches[0].screenY;
+
+  const differenceX = endX - touchStartX;
+  const differenceY = endY - touchStartY;
+
+  if (Math.abs(differenceX) > 60 &&
+      Math.abs(differenceX) > Math.abs(differenceY)) {
+
+    if (differenceX < 0) {
+      nextPage();
+    } else {
+      previousPage();
+    }
+
+    pauseForInteraction();
+  }
+}, { passive: true });
+
 </script>
 
 </body>
