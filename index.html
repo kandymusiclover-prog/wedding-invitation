@@ -101,7 +101,7 @@ body {
 </main>
 
 <script>
-const PAGE_DURATION = 5500;
+const PAGE_DURATION = 8000;
 const PAUSE_BEFORE_NEXT = 5000;
 const RESUME_AFTER_INTERACTION = 6000;
 
@@ -146,6 +146,7 @@ function getCurrentPage() {
   return closestPage;
 }
 
+// Slow automatic scrolling with whole-pixel positions
 function animateToPage(index) {
   if (index < 0 || index >= pages.length) return;
 
@@ -154,9 +155,11 @@ function animateToPage(index) {
 
   currentPage = index;
 
-  const startPosition = window.scrollY;
-  const targetPosition =
-    pages[index].getBoundingClientRect().top + window.scrollY;
+  const startPosition = Math.round(window.scrollY);
+
+  const targetPosition = Math.round(
+    pages[index].getBoundingClientRect().top + window.scrollY
+  );
 
   const distance = targetPosition - startPosition;
 
@@ -166,6 +169,7 @@ function animateToPage(index) {
   }
 
   const startTime = performance.now();
+
   isAutoScrolling = true;
 
   function animate(now) {
@@ -174,18 +178,19 @@ function animateToPage(index) {
     const elapsed = now - startTime;
     const progress = Math.min(elapsed / PAGE_DURATION, 1);
 
-    const eased = progress < 0.5
-      ? 4 * progress * progress * progress
-      : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+    // Gentle ease-in and ease-out
+    const eased = 0.5 - Math.cos(Math.PI * progress) / 2;
 
-    window.scrollTo(
-      0,
+    const nextPosition = Math.round(
       startPosition + distance * eased
     );
+
+    window.scrollTo(0, nextPosition);
 
     if (progress < 1) {
       animationFrame = requestAnimationFrame(animate);
     } else {
+      window.scrollTo(0, targetPosition);
       animationFrame = null;
       isAutoScrolling = false;
       scheduleNextPage();
@@ -198,7 +203,9 @@ function animateToPage(index) {
 function scheduleNextPage() {
   clearAutoTimer();
 
-  if (!invitationOpened || currentPage >= pages.length - 1) return;
+  if (!invitationOpened || currentPage >= pages.length - 1) {
+    return;
+  }
 
   autoTimer = setTimeout(() => {
     animateToPage(currentPage + 1);
@@ -210,6 +217,7 @@ function registerInteraction() {
 
   clearAutoTimer();
   cancelAnimation();
+
   clearTimeout(interactionTimer);
 
   interactionTimer = setTimeout(() => {
@@ -218,6 +226,7 @@ function registerInteraction() {
   }, RESUME_AFTER_INTERACTION);
 }
 
+// Guest interaction pauses automatic movement
 window.addEventListener("wheel", registerInteraction, {
   passive: true
 });
@@ -249,6 +258,7 @@ function openInvitation() {
     window.scrollTo(0, 0);
     currentPage = 0;
 
+    // Initial reading time on Page 2
     autoTimer = setTimeout(() => {
       animateToPage(1);
     }, 6000);
