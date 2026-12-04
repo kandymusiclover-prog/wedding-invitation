@@ -74,7 +74,7 @@ body {
   height: auto;
 }
 
-/* Google Maps button on Page 3 */
+/* Page 3 - Google Maps link */
 .location-page {
   position: relative;
   width: 100%;
@@ -92,6 +92,30 @@ body {
   top: 42.2%;
   width: 27.8%;
   height: 3.45%;
+  display: block;
+  cursor: pointer;
+  z-index: 2;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Page 4 - Google Forms RSVP link */
+.rsvp-page {
+  position: relative;
+  width: 100%;
+}
+
+.rsvp-page img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.rsvp-link {
+  position: absolute;
+  left: 33.2%;
+  top: 45.3%;
+  width: 33.6%;
+  height: 3.9%;
   display: block;
   cursor: pointer;
   z-index: 2;
@@ -120,8 +144,10 @@ body {
 
 <main class="pages" id="pages">
 
+  <!-- Page 2 - Invitation reveal -->
   <img src="3.png" alt="Wedding invitation">
 
+  <!-- Page 3 - Wedding details and Google Maps -->
   <div class="location-page">
     <img src="4.png" alt="Wedding details">
 
@@ -130,11 +156,22 @@ body {
       href="https://maps.app.goo.gl/AtZsEpgmKJgEkP2W7"
       target="_blank"
       rel="noopener"
-      aria-label="View Oak Ray Regency on Google Maps">
+      aria-label="View wedding venue on Google Maps">
     </a>
   </div>
 
-  <img src="5.png" alt="Wedding RSVP">
+  <!-- Page 4 - Closing and RSVP -->
+  <div class="rsvp-page">
+    <img src="5.png" alt="Wedding RSVP">
+
+    <a
+      class="rsvp-link"
+      href="https://docs.google.com/forms/d/e/1FAIpQLSdrwi7SCQhiMWRK0J3-fo8_tJ_YUsNng1tBrEaddhlYnrOJCQ/viewform?usp=publish-editor"
+      target="_blank"
+      rel="noopener"
+      aria-label="Confirm your presence through the wedding RSVP form">
+    </a>
+  </div>
 
 </main>
 
@@ -151,7 +188,7 @@ let invitationOpened = false;
 let interactionTimer = null;
 
 const pages = document.querySelectorAll(
-  "#pages > img, #pages > .location-page"
+  "#pages > img, #pages > .location-page, #pages > .rsvp-page"
 );
 
 function cancelAnimation() {
