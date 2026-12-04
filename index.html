@@ -3,341 +3,295 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f8f0e5">
 
-<title>Arjun & Kavindi - Wedding Invitation</title>
+<title>Kaviyan & Kanimozhi - Wedding Invitation</title>
 
 <style>
 * {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 html {
-  scroll-behavior: auto;
+    scroll-behavior: smooth;
 }
 
 body {
-  margin: 0;
-  background: #f5ede0;
-  font-family: Georgia, serif;
+    margin: 0;
+    padding: 0;
+    background: #eee5d9;
+    font-family: Georgia, serif;
+    overflow-x: hidden;
 }
 
-.cover {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  background: #f5ede0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  perspective: 1200px;
+#invitation {
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    position: relative;
 }
 
-.cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+#cover {
+    width: 100%;
+    position: relative;
+    perspective: 1200px;
+    cursor: pointer;
+    z-index: 5;
 }
 
-.cover.open {
-  transform: rotateX(-85deg);
-  opacity: 0;
-  transition: transform 1s ease, opacity 0.8s ease;
-  transform-origin: top center;
-  pointer-events: none;
+#cover img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transform-origin: top center;
+    transition: transform 1.4s ease-in-out,
+                opacity 1.2s ease-in-out;
+    backface-visibility: hidden;
 }
 
-.open-button {
-  position: absolute;
-  left: 32%;
-  top: 68%;
-  width: 36%;
-  height: 12%;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
+#cover.open img {
+    transform: rotateX(-85deg);
+    opacity: 0;
 }
 
-.pages {
-  width: 100%;
-  max-width: 540px;
-  margin: auto;
-  visibility: hidden;
+#open-button {
+    position: absolute;
+    left: 15%;
+    right: 15%;
+    top: 65%;
+    height: 15%;
+    cursor: pointer;
+    z-index: 10;
 }
 
-.pages.visible {
-  visibility: visible;
+#pages {
+    width: 100%;
 }
 
-.pages img {
-  display: block;
-  width: 100%;
-  height: auto;
+.page {
+    width: 100%;
+    position: relative;
+    margin: 0;
+    padding: 0;
 }
 
-/* Page 3 - Google Maps link */
-.location-page {
-  position: relative;
-  width: 100%;
+.page img {
+    display: block;
+    width: 100%;
+    height: auto;
 }
 
-.location-page img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
+/* Clickable map button on Page 3 */
 
 .location-link {
-  position: absolute;
-  left: 36.1%;
-  top: 42.2%;
-  width: 27.8%;
-  height: 3.45%;
-  display: block;
-  cursor: pointer;
-  z-index: 2;
-  -webkit-tap-highlight-color: transparent;
+    position: absolute;
+    left: 36.1%;
+    top: 42.2%;
+    width: 27.8%;
+    height: 3.45%;
+    display: block;
+    z-index: 5;
 }
 
-/* Page 4 - Google Forms RSVP link */
-.rsvp-page {
-  position: relative;
-  width: 100%;
-}
-
-.rsvp-page img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
+/* Clickable RSVP button on Page 4 */
 
 .rsvp-link {
-  position: absolute;
-  left: 33.2%;
-  top: 45.3%;
-  width: 33.6%;
-  height: 3.9%;
-  display: block;
-  cursor: pointer;
-  z-index: 2;
-  -webkit-tap-highlight-color: transparent;
+    position: absolute;
+    left: 33.2%;
+    top: 45.3%;
+    width: 33.6%;
+    height: 3.9%;
+    display: block;
+    z-index: 5;
 }
 
-@media (min-width: 600px) {
-  .cover {
-    background: #e9dfcf;
-  }
+/* Mobile adjustments */
+
+@media (max-width: 540px) {
+    #invitation {
+        width: 100%;
+    }
 }
+
 </style>
 </head>
 
 <body>
 
-<div class="cover" id="cover">
-  <img src="2.png" alt="Wedding invitation cover">
+<div id="invitation">
 
-  <button
-    class="open-button"
-    onclick="openInvitation()"
-    aria-label="Open wedding invitation">
-  </button>
+    <!-- PAGE 1: COVER -->
+    <section id="cover">
+        <img src="1.png" alt="Wedding invitation cover">
+
+        <div id="open-button"
+             onclick="openInvitation()">
+        </div>
+    </section>
+
+
+    <!-- PAGES 2, 3 AND 4 -->
+    <main id="pages">
+
+        <!-- PAGE 2: NAME REVEAL -->
+        <section class="page" id="page2">
+            <img src="2.png" alt="Kaviyan and Kanimozhi">
+        </section>
+
+
+        <!-- PAGE 3: WEDDING DETAILS -->
+        <section class="page location-page" id="page3">
+
+            <img src="3.png" alt="Wedding ceremony details">
+
+            <a
+                class="location-link"
+                href="https://maps.app.goo.gl/AtZsEpgmKJgEkP2W7"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="View wedding location">
+            </a>
+
+        </section>
+
+
+        <!-- PAGE 4: RSVP -->
+        <section class="page rsvp-page" id="page4">
+
+            <img src="4.png" alt="Wedding RSVP and family blessings">
+
+            <a
+                class="rsvp-link"
+                href="https://docs.google.com/forms/d/e/1FAIpQLSdrwi7SCQhiMWRK0J3-fo8_tJYUsNng1tBrEaddhlYnrOJCQ/viewform?usp=publish-editor"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Confirm your presence">
+            </a>
+
+        </section>
+
+    </main>
+
 </div>
 
-<main class="pages" id="pages">
-
-  <!-- Page 2 - Invitation reveal -->
-  <img src="3.png" alt="Wedding invitation">
-
-  <!-- Page 3 - Wedding details and Google Maps -->
-  <div class="location-page">
-    <img src="4.png" alt="Wedding details">
-
-    <a
-      class="location-link"
-      href="https://maps.app.goo.gl/AtZsEpgmKJgEkP2W7"
-      target="_blank"
-      rel="noopener"
-      aria-label="View wedding venue on Google Maps">
-    </a>
-  </div>
-
-  <!-- Page 4 - Closing and RSVP -->
-  <div class="rsvp-page">
-    <img src="5.png" alt="Wedding RSVP">
-
-    <a
-      class="rsvp-link"
-      href="https://docs.google.com/forms/d/e/1FAIpQLSdrwi7SCQhiMWRK0J3-fo8_tJ_YUsNng1tBrEaddhlYnrOJCQ/viewform?usp=publish-editor"
-      target="_blank"
-      rel="noopener"
-      aria-label="Confirm your presence through the wedding RSVP form">
-    </a>
-  </div>
-
-</main>
 
 <script>
-const PAGE_DURATION = 8000;
-const PAUSE_BEFORE_NEXT = 5000;
-const RESUME_AFTER_INTERACTION = 6000;
+
+/* OPEN THE INVITATION */
+
+let invitationOpened = false;
+
+function openInvitation() {
+
+    if (invitationOpened) return;
+
+    invitationOpened = true;
+
+    document.getElementById("cover").classList.add("open");
+
+    setTimeout(function() {
+
+        document.getElementById("page2").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+        startAutoScroll();
+
+    }, 1100);
+
+}
+
+
+/* AUTOMATIC PAGE TRANSITIONS */
+
+let autoScrollTimer;
+let userInteractionTimer;
+let autoScrollActive = false;
+
+const pages = [
+    "page2",
+    "page3",
+    "page4"
+];
 
 let currentPage = 0;
-let autoTimer = null;
-let animationFrame = null;
-let isAutoScrolling = false;
-let invitationOpened = false;
-let interactionTimer = null;
 
-const pages = document.querySelectorAll(
-  "#pages > img, #pages > .location-page, #pages > .rsvp-page"
-);
+function startAutoScroll() {
 
-function cancelAnimation() {
-  if (animationFrame !== null) {
-    cancelAnimationFrame(animationFrame);
-    animationFrame = null;
-  }
+    if (autoScrollActive) return;
 
-  isAutoScrolling = false;
-}
+    autoScrollActive = true;
 
-function clearAutoTimer() {
-  clearTimeout(autoTimer);
-  autoTimer = null;
-}
-
-function getCurrentPage() {
-  let closestPage = 0;
-  let smallestDistance = Infinity;
-
-  pages.forEach((page, index) => {
-    const distance = Math.abs(
-      page.getBoundingClientRect().top
-    );
-
-    if (distance < smallestDistance) {
-      smallestDistance = distance;
-      closestPage = index;
-    }
-  });
-
-  return closestPage;
-}
-
-function animateToPage(index) {
-  if (index < 0 || index >= pages.length) return;
-
-  clearAutoTimer();
-  cancelAnimation();
-
-  currentPage = index;
-
-  const startPosition = Math.round(window.scrollY);
-
-  const targetPosition = Math.round(
-    pages[index].getBoundingClientRect().top + window.scrollY
-  );
-
-  const distance = targetPosition - startPosition;
-
-  if (Math.abs(distance) < 2) {
     scheduleNextPage();
-    return;
-  }
 
-  const startTime = performance.now();
-
-  isAutoScrolling = true;
-
-  function animate(now) {
-    if (!isAutoScrolling) return;
-
-    const elapsed = now - startTime;
-    const progress = Math.min(elapsed / PAGE_DURATION, 1);
-
-    const eased = 0.5 - Math.cos(Math.PI * progress) / 2;
-
-    const nextPosition = Math.round(
-      startPosition + distance * eased
-    );
-
-    window.scrollTo(0, nextPosition);
-
-    if (progress < 1) {
-      animationFrame = requestAnimationFrame(animate);
-    } else {
-      window.scrollTo(0, targetPosition);
-      animationFrame = null;
-      isAutoScrolling = false;
-      scheduleNextPage();
-    }
-  }
-
-  animationFrame = requestAnimationFrame(animate);
 }
 
 function scheduleNextPage() {
-  clearAutoTimer();
 
-  if (!invitationOpened || currentPage >= pages.length - 1) {
-    return;
-  }
+    clearTimeout(autoScrollTimer);
 
-  autoTimer = setTimeout(() => {
-    animateToPage(currentPage + 1);
-  }, PAUSE_BEFORE_NEXT);
+    autoScrollTimer = setTimeout(function() {
+
+        if (!invitationOpened) return;
+
+        currentPage++;
+
+        if (currentPage >= pages.length) {
+            currentPage = 0;
+        }
+
+        const target = document.getElementById(
+            pages[currentPage]
+        );
+
+        target.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+        // Pause before the next transition
+        autoScrollTimer = setTimeout(function() {
+            scheduleNextPage();
+        }, 5000);
+
+    }, 8000);
+
 }
 
-function registerInteraction() {
-  if (!invitationOpened) return;
 
-  clearAutoTimer();
-  cancelAnimation();
+/* PAUSE AUTO-SCROLL WHEN GUEST INTERACTS */
 
-  clearTimeout(interactionTimer);
+function pauseAutoScroll() {
 
-  interactionTimer = setTimeout(() => {
-    currentPage = getCurrentPage();
-    scheduleNextPage();
-  }, RESUME_AFTER_INTERACTION);
-}
+    if (!invitationOpened) return;
 
-window.addEventListener("wheel", registerInteraction, {
-  passive: true
-});
+    clearTimeout(autoScrollTimer);
+    clearTimeout(userInteractionTimer);
 
-window.addEventListener("touchstart", registerInteraction, {
-  passive: true
-});
+    autoScrollActive = false;
 
-window.addEventListener("pointerdown", registerInteraction, {
-  passive: true
-});
+    userInteractionTimer = setTimeout(function() {
 
-window.addEventListener("keydown", registerInteraction);
+        autoScrollActive = true;
+        scheduleNextPage();
 
-function openInvitation() {
-  if (invitationOpened) return;
-
-  invitationOpened = true;
-
-  const cover = document.getElementById("cover");
-  const pageContainer = document.getElementById("pages");
-
-  cover.classList.add("open");
-
-  setTimeout(() => {
-    cover.style.display = "none";
-    pageContainer.classList.add("visible");
-
-    window.scrollTo(0, 0);
-    currentPage = 0;
-
-    autoTimer = setTimeout(() => {
-      animateToPage(1);
     }, 6000);
 
-  }, 1000);
 }
+
+window.addEventListener("touchstart", pauseAutoScroll, {
+    passive: true
+});
+
+window.addEventListener("wheel", pauseAutoScroll, {
+    passive: true
+});
+
+window.addEventListener("mousedown", pauseAutoScroll);
+
+window.addEventListener("keydown", pauseAutoScroll);
+
 </script>
 
 </body>
