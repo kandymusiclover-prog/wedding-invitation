@@ -26,7 +26,6 @@ body {
   width: 100%;
   max-width: 540px;
   margin: 0 auto;
-  position: relative;
   background: #fff;
 }
 
@@ -41,7 +40,6 @@ body {
   height: 100vh;
   z-index: 100;
   perspective: 1200px;
-  transform-style: preserve-3d;
   background: #fff;
   transition: opacity 0.8s ease;
 }
@@ -67,7 +65,7 @@ body {
   visibility: hidden;
 }
 
-/* COVER OPENING AREA */
+/* LOTUS / COVER OPENING HOTSPOT */
 .open-button {
   position: absolute;
   left: 32%;
@@ -85,12 +83,10 @@ body {
   width: 100%;
   max-width: 540px;
   margin: 0 auto;
-  opacity: 0;
 }
 
 .pages.visible {
   display: block;
-  opacity: 1;
 }
 
 .page {
@@ -105,7 +101,7 @@ body {
   display: block;
 }
 
-/* PAGE 3 - LOCATION BUTTON */
+/* LOCATION BUTTON - PAGE 3 */
 .location-button {
   position: absolute;
   left: 36.1%;
@@ -116,7 +112,7 @@ body {
   background: transparent;
 }
 
-/* PAGE 4 - RSVP BUTTON */
+/* RSVP BUTTON - PAGE 4 */
 .rsvp-button {
   position: absolute;
   left: 33.2%;
@@ -146,16 +142,18 @@ body {
 
 <body>
 
-<!-- COVER PAGE -->
+<!-- PAGE 1: COVER -->
 <div class="cover" id="cover">
   <img src="1.png" alt="Wedding invitation cover">
-  <button class="open-button"
+
+  <button
+    class="open-button"
     aria-label="Open invitation"
     onclick="openInvitation()">
   </button>
 </div>
 
-<!-- INNER INVITATION PAGES -->
+<!-- PAGES 2, 3 AND 4 -->
 <main class="pages" id="pages">
 
   <!-- PAGE 2: NAME REVEAL -->
@@ -167,11 +165,12 @@ body {
   <section class="page" id="page3">
     <img src="3.png" alt="Wedding ceremony details">
 
-    <a class="location-button"
-       href="https://maps.app.goo.gl/AtZsEpgmKJgEkP2W7"
-       target="_blank"
-       rel="noopener"
-       aria-label="View wedding location">
+    <a
+      class="location-button"
+      href="https://maps.app.goo.gl/AtZsEpgmKJgEkP2W7"
+      target="_blank"
+      rel="noopener"
+      aria-label="View wedding location">
     </a>
   </section>
 
@@ -179,11 +178,12 @@ body {
   <section class="page" id="page4">
     <img src="4.png" alt="Wedding RSVP">
 
-    <a class="rsvp-button"
-       href="https://docs.google.com/forms/d/e/1FAIpQLSdrwi7SCQhiMWRK0J3-fo8_tJYUsNng1tBrEaddhlYnrOJCQ/viewform?usp=publish-editor"
-       target="_blank"
-       rel="noopener"
-       aria-label="Submit wedding RSVP">
+    <a
+      class="rsvp-button"
+      href="https://docs.google.com/forms/d/e/1FAIpQLSdrwi7SCQhiMWRK0J3-fo8_tJYUsNng1tBrEaddhlYnrOJCQ/viewform?usp=publish-editor"
+      target="_blank"
+      rel="noopener"
+      aria-label="Submit wedding RSVP">
     </a>
   </section>
 
@@ -192,14 +192,16 @@ body {
 <script>
 let animationFrame = null;
 let timer = null;
-let userInteracting = false;
 let invitationOpened = false;
 let currentPage = 0;
+let sequenceCancelled = false;
 
 const pageIds = ["page2", "page3", "page4"];
 
+/* OPEN COVER */
 function openInvitation() {
   if (invitationOpened) return;
+
   invitationOpened = true;
 
   const cover = document.getElementById("cover");
@@ -212,25 +214,27 @@ function openInvitation() {
     pages.classList.add("visible");
 
     window.scrollTo(0, 0);
+
     currentPage = 0;
 
-    setTimeout(() => {
-      startAutoSequence();
+    // Original initial pause: 6 seconds
+    timer = setTimeout(() => {
+      moveToNextPage();
     }, 6000);
 
   }, 1000);
 }
 
-/* CONTROLLED SMOOTH SCROLL */
-function animateScroll(targetY, duration, callback) {
+/* SMOOTH PAGE TRANSITION */
+function smoothScrollTo(targetY, duration, callback) {
   cancelAnimationFrame(animationFrame);
 
   const startY = window.scrollY;
   const distance = targetY - startY;
   const startTime = performance.now();
 
-  function step(now) {
-    if (userInteracting) return;
+  function animate(now) {
+    if (sequenceCancelled) return;
 
     const elapsed = now - startTime;
     const progress = Math.min(elapsed / duration, 1);
@@ -238,85 +242,72 @@ function animateScroll(targetY, duration, callback) {
     const easing =
       0.5 - Math.cos(Math.PI * progress) / 2;
 
-    window.scrollTo(0, startY + distance * easing);
+    window.scrollTo(
+      0,
+      startY + distance * easing
+    );
 
     if (progress < 1) {
-      animationFrame = requestAnimationFrame(step);
+      animationFrame = requestAnimationFrame(animate);
     } else {
       animationFrame = null;
       if (callback) callback();
     }
   }
 
-  animationFrame = requestAnimationFrame(step);
+  animationFrame = requestAnimationFrame(animate);
 }
 
 /* AUTOMATIC PAGE SEQUENCE */
-function startAutoSequence() {
-  clearTimeout(timer);
-
-  if (userInteracting) return;
+function moveToNextPage() {
+  if (sequenceCancelled) return;
 
   if (currentPage >= pageIds.length - 1) return;
 
-  timer = setTimeout(() => {
-    if (userInteracting) return;
+  currentPage++;
 
-    currentPage++;
+  const target = document.getElementById(
+    pageIds[currentPage]
+  );
 
-    const target = document.getElementById(
-      pageIds[currentPage]
-    );
+  const targetY =
+    target.getBoundingClientRect().top + window.scrollY;
 
-    const targetY =
-      target.getBoundingClientRect().top + window.scrollY;
+  // Original transition duration: 6 seconds
+  smoothScrollTo(targetY, 6000, () => {
 
-    animateScroll(targetY, 8000, () => {
-      timer = setTimeout(() => {
-        startAutoSequence();
-      }, 5000);
-    });
+    // Original pause between pages: 3 seconds
+    timer = setTimeout(() => {
+      moveToNextPage();
+    }, 3000);
 
-  }, 5000);
+  });
 }
 
-/* PAUSE WHEN THE GUEST INTERACTS */
-function pauseForUser() {
-  if (!invitationOpened) return;
+/* STOP AUTOMATIC MOVEMENT WHEN GUEST SCROLLS */
+function stopAutomaticSequence() {
+  if (!invitationOpened || sequenceCancelled) return;
 
-  userInteracting = true;
+  sequenceCancelled = true;
 
   clearTimeout(timer);
   cancelAnimationFrame(animationFrame);
 
   animationFrame = null;
-
-  clearTimeout(window.resumeTimer);
-
-  window.resumeTimer = setTimeout(() => {
-    userInteracting = false;
-
-    const visiblePage = pageIds.findIndex(id => {
-      const element = document.getElementById(id);
-      const rect = element.getBoundingClientRect();
-
-      return rect.top >= -100 &&
-             rect.top < window.innerHeight / 2;
-    });
-
-    if (visiblePage !== -1) {
-      currentPage = visiblePage;
-    }
-
-    startAutoSequence();
-
-  }, 6000);
 }
 
-window.addEventListener("wheel", pauseForUser, {passive:true});
-window.addEventListener("touchstart", pauseForUser, {passive:true});
-window.addEventListener("pointerdown", pauseForUser);
-window.addEventListener("keydown", pauseForUser);
+/* Manual scrolling cancels the automatic sequence */
+window.addEventListener(
+  "wheel",
+  stopAutomaticSequence,
+  { passive: true }
+);
+
+window.addEventListener(
+  "touchmove",
+  stopAutomaticSequence,
+  { passive: true }
+);
 
 </script>
 
