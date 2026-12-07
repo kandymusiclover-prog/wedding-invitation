@@ -11,7 +11,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 
 body {
@@ -19,6 +19,7 @@ body {
   padding: 0;
   background: #f3eee7;
   font-family: Georgia, serif;
+  overflow-x: hidden;
 }
 
 .invitation {
@@ -26,72 +27,104 @@ body {
   max-width: 540px;
   margin: 0 auto;
   position: relative;
-  overflow: hidden;
   background: #fff;
 }
 
-.page {
-  position: relative;
-  width: 100%;
-  line-height: 0;
-}
-
-.page img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-/* Cover opening animation */
+/* COVER */
 .cover {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 540px;
+  height: 100vh;
+  z-index: 100;
   perspective: 1200px;
-  z-index: 2;
+  transform-style: preserve-3d;
+  background: #fff;
+  transition: opacity 0.8s ease;
 }
 
 .cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
   transform-origin: top center;
-  transition: transform 1.8s ease-in-out;
+  transition: transform 1s ease, opacity 0.8s ease;
   backface-visibility: hidden;
 }
 
 .cover.open img {
   transform: rotateX(-85deg);
+  opacity: 0;
 }
 
-.open-cover {
+.cover.hidden {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* COVER OPENING AREA */
+.open-button {
   position: absolute;
-  inset: 0;
-  z-index: 5;
-  cursor: pointer;
-  background: transparent;
+  left: 32%;
+  top: 68%;
+  width: 36%;
+  height: 12%;
   border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* INNER PAGES */
+.pages {
+  display: none;
   width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  opacity: 0;
 }
 
-/* Interactive areas */
-.hotspot {
-  position: absolute;
+.pages.visible {
   display: block;
-  z-index: 10;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
+  opacity: 1;
 }
 
-/* Page 3 - View Location */
+.page {
+  width: 100%;
+  position: relative;
+  line-height: 0;
+}
+
+.page img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* PAGE 3 - LOCATION BUTTON */
 .location-button {
+  position: absolute;
   left: 36.1%;
   top: 42.2%;
   width: 27.8%;
   height: 3.45%;
+  display: block;
+  background: transparent;
 }
 
-/* Page 4 - RSVP */
+/* PAGE 4 - RSVP BUTTON */
 .rsvp-button {
+  position: absolute;
   left: 33.2%;
   top: 45.3%;
   width: 33.6%;
   height: 3.9%;
+  display: block;
+  background: transparent;
 }
 
 @media (min-width: 541px) {
@@ -99,8 +132,13 @@ body {
     padding: 20px 0;
   }
 
-  .invitation {
+  .invitation,
+  .pages {
     box-shadow: 0 5px 30px rgba(0,0,0,0.12);
+  }
+
+  .cover {
+    top: 20px;
   }
 }
 </style>
@@ -108,14 +146,17 @@ body {
 
 <body>
 
-<main class="invitation">
+<!-- COVER PAGE -->
+<div class="cover" id="cover">
+  <img src="1.png" alt="Wedding invitation cover">
+  <button class="open-button"
+    aria-label="Open invitation"
+    onclick="openInvitation()">
+  </button>
+</div>
 
-  <!-- PAGE 1: COVER -->
-  <section class="page cover" id="cover">
-    <img src="1.png" alt="Wedding invitation cover">
-    <button class="open-cover" aria-label="Open invitation"
-      onclick="openInvitation()"></button>
-  </section>
+<!-- INNER INVITATION PAGES -->
+<main class="pages" id="pages">
 
   <!-- PAGE 2: NAME REVEAL -->
   <section class="page" id="page2">
@@ -126,90 +167,157 @@ body {
   <section class="page" id="page3">
     <img src="3.png" alt="Wedding ceremony details">
 
-    <a class="hotspot location-button"
+    <a class="location-button"
        href="https://maps.app.goo.gl/AtZsEpgmKJgEkP2W7"
        target="_blank"
        rel="noopener"
-       aria-label="View wedding location"></a>
+       aria-label="View wedding location">
+    </a>
   </section>
 
   <!-- PAGE 4: RSVP -->
   <section class="page" id="page4">
     <img src="4.png" alt="Wedding RSVP">
 
-    <a class="hotspot rsvp-button"
+    <a class="rsvp-button"
        href="https://docs.google.com/forms/d/e/1FAIpQLSdrwi7SCQhiMWRK0J3-fo8_tJYUsNng1tBrEaddhlYnrOJCQ/viewform?usp=publish-editor"
        target="_blank"
        rel="noopener"
-       aria-label="Submit wedding RSVP"></a>
+       aria-label="Submit wedding RSVP">
+    </a>
   </section>
 
 </main>
 
 <script>
-let autoScrollTimer = null;
-let userPaused = false;
+let animationFrame = null;
+let timer = null;
+let userInteracting = false;
+let invitationOpened = false;
 let currentPage = 0;
 
-const pages = [
-  "cover",
-  "page2",
-  "page3",
-  "page4"
-];
+const pageIds = ["page2", "page3", "page4"];
 
 function openInvitation() {
-  const cover = document.getElementById("cover");
+  if (invitationOpened) return;
+  invitationOpened = true;
 
-  if (cover.classList.contains("open")) return;
+  const cover = document.getElementById("cover");
+  const pages = document.getElementById("pages");
 
   cover.classList.add("open");
 
   setTimeout(() => {
-    document.getElementById("page2").scrollIntoView({
-      behavior: "smooth",
-      block: "start"
+    cover.classList.add("hidden");
+    pages.classList.add("visible");
+
+    window.scrollTo(0, 0);
+    currentPage = 0;
+
+    setTimeout(() => {
+      startAutoSequence();
+    }, 6000);
+
+  }, 1000);
+}
+
+/* CONTROLLED SMOOTH SCROLL */
+function animateScroll(targetY, duration, callback) {
+  cancelAnimationFrame(animationFrame);
+
+  const startY = window.scrollY;
+  const distance = targetY - startY;
+  const startTime = performance.now();
+
+  function step(now) {
+    if (userInteracting) return;
+
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+
+    const easing =
+      0.5 - Math.cos(Math.PI * progress) / 2;
+
+    window.scrollTo(0, startY + distance * easing);
+
+    if (progress < 1) {
+      animationFrame = requestAnimationFrame(step);
+    } else {
+      animationFrame = null;
+      if (callback) callback();
+    }
+  }
+
+  animationFrame = requestAnimationFrame(step);
+}
+
+/* AUTOMATIC PAGE SEQUENCE */
+function startAutoSequence() {
+  clearTimeout(timer);
+
+  if (userInteracting) return;
+
+  if (currentPage >= pageIds.length - 1) return;
+
+  timer = setTimeout(() => {
+    if (userInteracting) return;
+
+    currentPage++;
+
+    const target = document.getElementById(
+      pageIds[currentPage]
+    );
+
+    const targetY =
+      target.getBoundingClientRect().top + window.scrollY;
+
+    animateScroll(targetY, 8000, () => {
+      timer = setTimeout(() => {
+        startAutoSequence();
+      }, 5000);
     });
 
-    currentPage = 1;
-    startAutoScroll();
-  }, 1500);
+  }, 5000);
 }
 
-function startAutoScroll() {
-  clearInterval(autoScrollTimer);
+/* PAUSE WHEN THE GUEST INTERACTS */
+function pauseForUser() {
+  if (!invitationOpened) return;
 
-  autoScrollTimer = setInterval(() => {
-    if (userPaused) return;
+  userInteracting = true;
 
-    if (currentPage < pages.length - 1) {
-      currentPage++;
+  clearTimeout(timer);
+  cancelAnimationFrame(animationFrame);
 
-      document.getElementById(pages[currentPage])
-        .scrollIntoView({
-          behavior: "smooth",
-          block: "start"
-        });
-    } else {
-      clearInterval(autoScrollTimer);
+  animationFrame = null;
+
+  clearTimeout(window.resumeTimer);
+
+  window.resumeTimer = setTimeout(() => {
+    userInteracting = false;
+
+    const visiblePage = pageIds.findIndex(id => {
+      const element = document.getElementById(id);
+      const rect = element.getBoundingClientRect();
+
+      return rect.top >= -100 &&
+             rect.top < window.innerHeight / 2;
+    });
+
+    if (visiblePage !== -1) {
+      currentPage = visiblePage;
     }
-  }, 8000);
-}
 
-function pauseAutoScroll() {
-  userPaused = true;
-  clearInterval(autoScrollTimer);
+    startAutoSequence();
 
-  setTimeout(() => {
-    userPaused = false;
-    startAutoScroll();
   }, 6000);
 }
 
-window.addEventListener("touchstart", pauseAutoScroll, {passive: true});
-window.addEventListener("wheel", pauseAutoScroll, {passive: true});
-window.addEventListener("mousedown", pauseAutoScroll);
-window.addEventListener("keydown", pauseAutoScroll);
+window.addEventListener("wheel", pauseForUser, {passive:true});
+window.addEventListener("touchstart", pauseForUser, {passive:true});
+window.addEventListener("pointerdown", pauseForUser);
+window.addEventListener("keydown", pauseForUser);
+
 </script>
 
 </body>
